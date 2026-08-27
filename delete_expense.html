@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Expense</title>
+</head>
+<body>
+
+    <h1>Delete Expense</h1>
+
+    <p>Are you sure you want to delete "{{ expense.description }}"?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Yes, Delete</button>
+    </form>
+
+    <br>
+
+    <a href="/dashboard/">Cancel</a>
+
+</body>
+</html>

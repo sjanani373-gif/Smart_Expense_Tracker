@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Expense Tracker</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'expenses/style.css' %}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #071a18;
+            color: #f8f5e9;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        .navbar {
+            background: #0b2421;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #b99a45;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.35);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            color: #f5d77a;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #d4af37, #f7e7a1);
+            color: #09201d;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-right: 10px;
+        }
+
+        .logout {
+            padding: 10px 22px;
+            border: 1px solid #b99a45;
+            border-radius: 9px;
+            background: transparent;
+            color: #f5d77a;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #d4af37;
+            color: #09201d;
+        }
+
+        /* ================= MAIN ================= */
+
+        .container {
+            padding: 45px 7%;
+        }
+
+        .welcome h1 {
+            font-size: 38px;
+            margin-bottom: 8px;
+            color: #fff8df;
+        }
+
+        .welcome p {
+            color: #a9c3bd;
+            font-size: 17px;
+        }
+
+        /* ================= SUMMARY CARDS ================= */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .card {
+            padding: 30px;
+            border-radius: 20px;
+            background: linear-gradient(
+                145deg,
+                #10332e,
+                #0b2522
+            );
+            border: 1px solid #2c655b;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #d4af37;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #a9c3bd;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .card p {
+            color: #f5d77a;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section-title {
+            margin-top: 55px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title h2 {
+            color: #fff8df;
+        }
+
+        .add-btn {
+            background: linear-gradient(
+                135deg,
+                #d4af37,
+                #f1d67a
+            );
+            color: #09201d;
+            padding: 14px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            box-shadow: 0 5px 18px rgba(212,175,55,0.25);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ================= PANELS ================= */
+
+        .panel {
+            background: #0d2824;
+            margin-top: 25px;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #28584f;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .panel h2 {
+            color: #f5d77a;
+        }
+
+        /* ================= CATEGORY ================= */
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .category {
+            padding: 23px;
+            background: #08201d;
+            border: 1px solid #28584f;
+            border-radius: 14px;
+            transition: 0.3s;
+        }
+
+        .category:hover {
+            border-color: #d4af37;
+            transform: translateY(-3px);
+        }
+
+        .category h3 {
+            color: #e7c75c;
+            margin-bottom: 8px;
+        }
+
+        .category p {
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        /* ================= BUDGET ================= */
+
+        .budget-box p {
+            color: #c8d8d4;
+        }
+
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: #173b35;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 18px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #0f766e,
+                #d4af37,
+                #f5d77a
+            );
+            width: min(
+                {{ budget_percentage|floatformat:0 }}%,
+                100%
+            );
+            border-radius: 20px;
+        }
+
+        .budget-box a {
+            color: #f5d77a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ================= SMART INSIGHT ================= */
+
+        .smart {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #cbded9;
+            background: #08201d;
+            padding: 18px;
+            border-left: 4px solid #d4af37;
+            border-radius: 8px;
+        }
+
+        /* ================= SEARCH ================= */
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px;
+            background: #071a18;
+            color: white;
+            border: 1px solid #376b62;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .search-box input::placeholder {
+            color: #77958e;
+        }
+
+        .search-box button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 9px;
+            background: #d4af37;
+            color: #09201d;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-box button:hover {
+            background: #f1d67a;
+        }
+
+        .clear-btn {
+            padding: 14px 18px;
+            background: #163b35;
+            color: #f5d77a;
+            border: 1px solid #28584f;
+            border-radius: 9px;
+            text-decoration: none;
+        }
+
+        /* ================= FILTERS ================= */
+
+        .filter-buttons {
+            margin: 20px 0;
+        }
+
+        .filter-buttons a {
+            display: inline-block;
+            padding: 10px 17px;
+            margin-right: 7px;
+            border-radius: 8px;
+            background: #163b35;
+            color: #f5d77a;
+            border: 1px solid #28584f;
+            text-decoration: none;
+        }
+
+        .filter-buttons a:hover {
+            background: #d4af37;
+            color: #09201d;
+        }
+
+        /* ================= TABLE ================= */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            background: #071a18;
+            color: #f5d77a;
+            border-bottom: 1px solid #b99a45;
+        }
+
+        td {
+            padding: 16px;
+            color: #d7e5e1;
+            border-bottom: 1px solid #244a44;
+        }
+
+        tr:hover td {
+            background: #102f2a;
+        }
+
+        .action {
+            color: #f5d77a;
+            text-decoration: none;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .action:hover {
+            color: white;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 800px) {
+
+            .cards,
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+
+            .welcome h1 {
+                font-size: 29px;
+            }
+
+            .section-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                font-size: 13px;
+            }
+        }
+        .alert {
+    padding: 20px;
+    border-radius: 12px;
+    line-height: 1.7;
+    border: 1px solid;
+}
+
+.alert a {
+    color: inherit;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.alert.info {
+    background: #102f3a;
+    border-color: #3b9bb5;
+    color: #9ee8f5;
+}
+
+.alert.success {
+    background: #10352b;
+    border-color: #3c8f70;
+    color: #9ee5c5;
+}
+
+.alert.warning {
+    background: #3b3015;
+    border-color: #c5a33a;
+    color: #f5d77a;
+}
+
+.alert.danger {
+    background: #3b1919;
+    border-color: #b94a48;
+    color: #ffaaa7;
+}
+
+    </style>
+</head>
+
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <div class="navbar">
+
+        <div class="logo">
+            <span>₹</span>
+            Smart Expense Tracker
+        </div>
+
+        <a href="{% url 'logout' %}" class="logout">
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- ================= MAIN CONTAINER ================= -->
+
+    <div class="container">
+
+
+        <!-- WELCOME -->
+
+        <div class="welcome">
+
+            <h1>
+                Welcome, Janani 👋
+            </h1>
+
+            <p>
+                Here's an overview of your expenses.
+            </p>
+
+        </div>
+
+
+        <!-- ================= SUMMARY CARDS ================= -->
+
+        <div class="cards">
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    💰
+                </div>
+
+                <h3>
+                    Total Expense
+                </h3>
+
+                <p>
+                    ₹{{ total_expense|floatformat:2 }}
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📊
+                </div>
+
+                <h3>
+                    Total Records
+                </h3>
+
+                <p>
+                    {{ expenses|length }}
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📁
+                </div>
+
+                <h3>
+                    Categories Used
+                </h3>
+
+                <p>
+                    {{ category_data|length }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= EXPENSE OVERVIEW ================= -->
+
+        <div class="section-title">
+
+            <h2>
+                Expense Overview
+            </h2>
+
+            <a
+                href="{% url 'add_expense' %}"
+                class="add-btn"
+            >
+                + Add Expense
+            </a>
+
+        </div>
+
+
+        <!-- ================= CATEGORY SUMMARY ================= -->
+
+        <div class="panel">
+
+            <h2>
+                Category Summary
+            </h2>
+            <div class="panel">
+
+    <h2>📊 Spending Analytics</h2>
+    <div class="panel">
+
+    <h2>💎 Financial Summary</h2>
+    <div class="panel">
+
+    <h2>🔔 Budget Notification</h2>
+
+    {% if budget_amount == 0 %}
+
+        <div class="alert info">
+            💡 You haven't set a monthly budget yet.
+            <br><br>
+            <a href="{% url 'set_budget' %}">
+                Set Your Budget →
+            </a>
+        </div>
+
+    {% elif budget_percentage >= 100 %}
+
+        <div class="alert danger">
+            🚨 <strong>Budget Exceeded!</strong>
+            <br>
+            You have exceeded your monthly budget.
+            Try to control your spending.
+        </div>
+
+    {% elif budget_percentage >= 80 %}
+
+        <div class="alert warning">
+            ⚠️ <strong>Budget Alert!</strong>
+            <br>
+            You have already used
+            {{ budget_percentage|floatformat:1 }}%
+            of your monthly budget.
+        </div>
+
+    {% else %}
+
+        <div class="alert success">
+            ✅ <strong>Great Job!</strong>
+            <br>
+            You are managing your budget well.
+            Keep it up!
+        </div>
+
+    {% endif %}
+
+</div>
+
+    <div class="category-grid">
+
+        <div class="category">
+            <h3>Today's Spending</h3>
+            <p>₹{{ today_expense|floatformat:2 }}</p>
+        </div>
+
+        <div class="category">
+            <h3>This Month</h3>
+            <p>₹{{ month_expense|floatformat:2 }}</p>
+        </div>
+
+        <div class="category">
+            <h3>Remaining Budget</h3>
+            <p>₹{{ remaining_budget|floatformat:2 }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+    <div style="max-width: 450px; margin: 25px auto;">
+        <canvas id="expenseChart"></canvas>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const categoryData = {
+        labels: [
+            {% for category, amount in category_data.items %}
+                "{{ category }}",
+            {% endfor %}
+        ],
+
+        datasets: [{
+            data: [
+                {% for category, amount in category_data.items %}
+                    {{ amount }},
+                {% endfor %}
+            ],
+
+            borderWidth: 2
+        }]
+    };
+
+    new Chart(
+        document.getElementById("expenseChart"),
+        {
+            type: "doughnut",
+
+            data: categoryData,
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#f8f5e9"
+                        }
+                    }
+                }
+            }
+        }
+    );
+</script>
+
+            <div class="category-grid">
+
+                {% for category, amount in category_data.items %}
+
+                <div class="category">
+
+                    <h3>
+                        {{ category }}
+                    </h3>
+
+                    <p>
+                        ₹{{ amount|floatformat:2 }}
+                    </p>
+
+                </div>
+
+                {% empty %}
+
+                <p>
+                    No expenses added yet.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= MONTHLY BUDGET ================= -->
+
+        <div class="panel budget-box">
+
+            <h2>
+                💰 Monthly Budget
+            </h2>
+
+            <p>
+                Budget:
+                <strong>
+                    ₹{{ budget_amount|floatformat:2 }}
+                </strong>
+            </p>
+
+            <p>
+                Remaining:
+                <strong>
+                    ₹{{ remaining_budget|floatformat:2 }}
+                </strong>
+            </p>
+
+            <p>
+                {{ budget_percentage|floatformat:1 }}% Used
+            </p>
+
+
+            <div class="progress">
+
+                <div class="progress-bar"></div>
+
+            </div>
+
+
+            <p>
+                <strong>
+                    {{ budget_status }}
+                </strong>
+            </p>
+
+
+            <a href="{% url 'set_budget' %}">
+                Update Budget
+            </a>
+
+        </div>
+
+
+        <!-- ================= SMART INSIGHT ================= -->
+
+        <div class="panel">
+
+            <h2>
+                🤖 Smart Spending Insight
+            </h2>
+
+            <p class="smart">
+                {{ smart_suggestion }}
+            </p>
+
+        </div>
+
+
+        <!-- ================= EXPENSE HISTORY ================= -->
+
+        <div class="panel">
+
+            <h2>
+                Expense History
+            </h2>
+
+
+            <!-- SEARCH -->
+
+            <form
+                method="GET"
+                class="search-box"
+            >
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="🔍 Search expenses..."
+                    value="{{ search_query }}"
+                >
+
+                <button type="submit">
+                    Search
+                </button>
+
+                <a
+                    href="{% url 'dashboard' %}"
+                    class="clear-btn"
+                >
+                    Clear
+                </a>
+
+            </form>
+
+
+            <!-- FILTERS -->
+
+            <div class="filter-buttons">
+
+                <a href="{% url 'dashboard' %}">
+                    All
+                </a>
+
+                <a href="?filter=today">
+                    Today
+                </a>
+
+                <a href="?filter=week">
+                    This Week
+                </a>
+
+                <a href="?filter=month">
+                    This Month
+                </a>
+                <div class="filter-buttons">
+
+    <a href="?category=Food">🍔 Food</a>
+
+    <a href="?category=Travel">🚗 Travel</a>
+
+    <a href="?category=Shopping">🛍️ Shopping</a>
+
+    <a href="?category=Bills">💡 Bills</a>
+
+    <a href="?category=Entertainment">🎬 Entertainment</a>
+
+    <a href="?category=Other">📦 Other</a>
+
+</div>
+
+            </div>
+
+
+            <!-- ================= EXPENSE TABLE ================= -->
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Description
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Category
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for expense in expenses %}
+
+                    <tr>
+
+                        <td>
+                            {{ expense.description }}
+                        </td>
+
+                        <td>
+                            ₹{{ expense.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            {{ expense.date }}
+                        </td>
+
+                        <td>
+                            {{ expense.category }}
+                        </td>
+
+                        <td>
+
+                            <a
+                                class="action"
+                                href="{% url 'edit_expense' expense.id %}"
+                            >
+                                Edit
+                            </a>
+
+                            <a
+                                class="action"
+                                href="{% url 'delete_expense' expense.id %}"
+                            >
+                                Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+                            No expenses found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+    </div>
+
+</body>
+
+</html>

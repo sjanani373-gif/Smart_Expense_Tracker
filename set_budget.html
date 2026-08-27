@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <title>Set Monthly Budget</title>
+    <link rel="stylesheet" href="{% static 'expenses/style.css' %}">
+</head>
+
+<body>
+
+    <h1>Smart Expense Tracker</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <h2>Set Monthly Budget</h2>
+
+        {{ form.as_p }}
+
+        <button type="submit">Save Budget</button>
+    </form>
+
+    <p style="text-align:center;">
+        <a href="/dashboard/">Back to Dashboard</a>
+    </p>
+
+</body>
+</html>
